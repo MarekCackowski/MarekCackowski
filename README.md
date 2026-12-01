@@ -42,11 +42,11 @@
 ```text
 [EHR Telemetry] ──▶ Stage 1: Tabular NAS Ensemble (Fast Triage)
                          ├── (Clear-Cut / Certain — Skip Compute) ──────────────────────┐
-                         │ (Borderline / Anomaly)                                       │
+ (Borderline / Anomaly)  │                                                              │
                          ▼                                                              │
                     Stage 2: Isolation Forest & GMM ──▶ Stage 3: Specialist Pool        │
                                                              ├── (Resolved) ────────────┤
-                                                             │ (Critical Last Resort)   │
+                                      (Critical Last Resort) │                          │
                                                              ▼                          │
                                                         Stage 4: 3D CT Vision           │
                                                              │                          │
@@ -87,10 +87,10 @@
 ```text
 [Page Image] ──▶ Stage 1: Word Segmentation ──▶ Stage 2: ResNet-CRNN (CTC)
                                                       ├── (Confident — Skip CapsNet) ───────────────┐
-                                                      │ (Low CTC Confidence / Ambiguous)            │
+                     (Low CTC Confidence / Ambiguous) │                                             │
                                                       ▼                                             │
                                                  Stage 3: CRNN-Guided Char Crops & CapsNet + TTA    │
-                                                      │ (Refined Chars + <unc> Tags)                │
+                         (Refined Chars + <unc> Tags) │                                             │
                                                       ▼                                             │
                                                  Stage 4: ByT5 + Semantic Veto (Prior Hypotheses)◀──┘
                                                       │
