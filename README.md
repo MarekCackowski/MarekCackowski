@@ -80,33 +80,38 @@
 </details>
 
 ---
-
-#### 2. [Handwritten Text Recognition](https://github.com/MarekCackowski/Handwritten-Text-Recognition)
-> **Asynchronous HTR pipeline designed to process challenging, degraded handwriting through a multi-stage cognitive cascade simulating human visual and cognitive reading processes.**
+## System Architecture
 
 ```text
-[Page Image] ──▶ Stage 1: Word Segmentation ──▶ Stage 2: ResNet-CRNN (CTC)
-                                                      ├── (Confident — Skip CapsNet) ───────────────┐
-                     (Low CTC Confidence / Ambiguous) │                                             │
-                                                      ▼                                             │
-                                                 Stage 3: CRNN-Guided Char Crops & CapsNet + TTA    │
-                         (Refined Chars + <unc> Tags) │                                             │
-                                                      ▼                                             │
-                                                 Stage 4: ByT5 + Semantic Veto (Prior Hypotheses)◀──┘
-                                                      │
-                                                      ▼
-                                                 [Final Verified Transcript]
+[Page Image] ──▶ Stage 1: Layout & Word Segmentation ──▶ Stage 2: ResNet-CRNN + STN (CTC)
+                                                               ├── (Confident — Skip CapsNet) ────────────────────┐
+                          (High Entropy / Ambiguous Regions)   │                                                  │
+                                                               ▼                                                  │
+                                                          Stage 3: Dubious Crops & DeepCapsNet (Deep Fusion)      │
+                                  (Refined Chars + <unc> Tags) │                                                  │
+                                                               ▼                                                  │
+                                                          Stage 4: ByT5-LoRA + Semantic Veto (Context-Aware) ◀────┘
+                                                               │
+                                                               ▼
+                                                          [Final Verified Transcript]
 ```
 
-- **Core Impact:** Bridges word-level optical recognition, targeted geometric verification on uncertain character crops, and full-sentence language modeling inside a decoupled microservice architecture.
+The pipeline is trained and evaluated on English handwriting from the **IAM** dataset as well as Polish handwriting and character/word data from **PHSF** (including the **Inwokacja** subset with full Polish diacritics), stored and processed in **HDF5** datasets alongside **CER** and **WER** evaluation.
 
-<details>
-<summary><b>Deep Dive: Vision-Language Cascade & Infrastructure</b></summary>
+### Stage 1: Layout & Word Segmentation
 
-- **Stage 1 — Word-Level Optical Recognition (`ResNet-CRNN`):** Processes whole word images through a CTC baseline while an `UncertaintyGatingAgent` and Monte Carlo Dropout estimate predictive variance—allowing confident words to bypass heavy geometric routing.
-- **Stage 2 — Uncertain Character Crop Verification (`Capsule Networks + TTA`):** Routes only high-variance, ambiguous character crops to **Capsule Networks** with Test-Time Augmentation for fine-grained geometric verification and `<unc>` span tagging.
-- **Stage 3 — Full-Sentence Semantic Correction (`ByT5 + Semantic Veto`):** Consolidates all word outputs into full handwritten sentences for context-aware linguistic correction by a fine-tuned, character-level **ByT5 Transformer**, guarded by a semantic veto against hallucinations.
-- **Scalable Infrastructure:** Decouples the API from heavy GPU inference. A lightweight **FastAPI** gateway delegates prediction tasks to **Celery** workers using **Redis**, which also handles real-time WebSocket status streams. Document storage and generated PDFs are managed by **MinIO**, while user feedback and authentication are persisted securely in **MongoDB**.
-- **Synthetic Generation & Polish Support:** Utilizes custom synthetic data generation pipelines to master complex Polish diacritics and simulate severe ink degradation.
+Prepares degraded page scans via grayscale normalization and isolates individual text lines (`PageToLineSegmentor`) as well as atomic word crops (`LineToWordSegmentor`) for downstream optical processing.
+
+### Stage 2: Sequential Module — CRNN Vision Baseline (`ResNet-18 + ScRN_STN + BiLSTM`)
+
+Responsible for the baseline visual recognition of word images. Utilizes a ResNet-18 backbone optimized to preserve the vertical proportions of characters. Features a built-in geometric rectification network (`ScRN_STN`) that straightens skewed text, alongside a Visual Attention module with a BiLSTM network and CTC decoding. Outputs initial predictions along with a probability map featuring Shannon entropy and a 1024-dimensional deep context vector—allowing confident predictions to bypass heavy geometric routing.
+
+### Stage 3: Capsule Network — Ambiguity Verification (`DeepCapsNet + Deep Fusion`)
+
+Designed to analyze uncertain regions, so-called "Dubious Regions", detected by the sequential module. Verifies edge cases, ligatures, and Polish diacritic misclassifications. Employs a Deep Fusion mechanism combining the raw image crop with the 1024-dimensional context vector derived from the CRNN. Incorporates reconstruction algorithms like `GVFBalloonFilter` and SSIM Loss to handle degraded ink, tagging unresolved spans with `<unc>`.
+
+### Stage 4: Language Module & Semantic Correction (`ByT5-LoRA + Semantic Veto`)
+
+Utilizes a **ByT5** model at the byte/character level fine-tuned with **LoRA** adapters for final semantic correction. Consolidates word hypotheses into full handwritten lines containing special `<unc>` uncertainty tags and reconstructs the correct text based on sentence context. Operates bilingually supporting `<pl>` and `<en>` tags, guarded by a semantic veto against hallucinations.
 
 </details>
