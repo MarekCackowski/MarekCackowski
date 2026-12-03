@@ -87,7 +87,7 @@
 ```text
 [Page Image] ──▶ Stage 1: Layout & Word Segmentation ──▶ Stage 2: ResNet-CRNN + STN (CTC)
                                                                ├── (Confident — Skip CapsNet) ────────────────────┐
-                          (High Entropy / Ambiguous Regions)   │                                                  │
+                            (High Entropy / Ambiguous Regions) │                                                  │
                                                                ▼                                                  │
                                                           Stage 3: Dubious Crops & DeepCapsNet (Deep Fusion)      │
                                   (Refined Chars + <unc> Tags) │                                                  │
