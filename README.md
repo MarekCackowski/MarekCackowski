@@ -103,24 +103,21 @@
 <details>
 <summary><b>Deep Dive: Cognitive Funnel & Model Architecture</b></summary>
 
-### Stage 1: Layout & Word Segmentation
+- **Stage 1 — Layout & Word Segmentation:** Prepares degraded page scans and isolates individual text lines and word units before optical recognition:
+  - **Adaptive Preprocessing:** Applies K-Means contrast enhancement, shadow removal, PCA skew correction, and multi-profile binarization (Sauvola, Wolf–Jolion, Phansalkar) to clean noisy scans.
+  - **PageToLineSegmentor:** Uses downscaled Seam Carving with dynamic programming to trace optimal text-line boundaries without slicing through ascenders or descenders.
+  - **LineToWordSegmentor:** Corrects cursive slant (Vinciarelli deslanting) and groups character components into atomic word crops based on adaptive x-height word-gap thresholds.
+- **Stage 2 — Sequential Vision Baseline (`ResNet-18 + ScRN_STN + BiLSTM`):** Performs fast word-level optical recognition and routes only uncertain character spans downstream:
+  - **ScRN_STN:** Applies a Spatial Transformer Network to rectify warped and skewed handwriting geometry prior to feature extraction.
+  - **ResNet-18 + CRAM:** Preserves vertical character proportions while filtering background noise via channel and spatial attention blocks.
+  - **BiLSTM + CTC Uncertainty Router:** Decodes character sequences while computing a per-timestep Shannon entropy map and a 1024-dimensional deep context vector—allowing confident words to bypass capsule verification.
+- **Stage 3 — Targeted Geometric Verification (`DeepCapsNet + Deep Fusion`):** Reserved for high-entropy, ambiguous character regions (*Dubious Regions*) flagged by the CRNN:
+  - **Deep Fusion Routing:** Combines raw 64×64 character crops with the 1024-dimensional CRNN context vector to disambiguate ligatures and visually similar Polish diacritics.
+  - **GVFBalloonFilter & SSIM Loss:** Reconstructs degraded or broken ink strokes during capsule routing and tags unresolved spans with `<unc>` tokens for downstream context recovery.
+- **Stage 4 — Context-Aware Semantic Correction (`ByT5-LoRA + Semantic Veto`):** Consolidates word hypotheses into full handwritten lines for sentence-level linguistic refinement:
+  - **ByT5-LoRA Transformer:** Operates at the byte/character level with LoRA adapters to reconstruct corrupted words and `<unc>` spans using surrounding sentence context across Polish (`<pl>`) and English (`<en>`).
+  - **Semantic Veto Guard:** Constrains character edits against empirical confusion matrices (`smart_confusion_matrix`) to prevent neural hallucinations.
+- **Datasets & Production Infrastructure:** Evaluated on English (**IAM**) and Polish (**PHSF / Inwokacja**) handwriting stored in **HDF5** datasets with **CER/WER** tracking in **MLflow**, served asynchronously via **FastAPI**, **Celery**, **Redis**, **MinIO**, and **MongoDB**.
 
-Prepares degraded page scans via grayscale normalization and isolates individual text lines (`PageToLineSegmentor`) as well as atomic word crops (`LineToWordSegmentor`) for downstream optical processing.
-
-### Stage 2: Sequential Module — CRNN Vision Baseline (`ResNet-18 + ScRN_STN + BiLSTM`)
-
-Responsible for the baseline visual recognition of word images. Utilizes a ResNet-18 backbone optimized to preserve the vertical proportions of characters. Features a built-in geometric rectification network (`ScRN_STN`) that straightens skewed text, alongside a Visual Attention module with a BiLSTM network and CTC decoding. Outputs initial predictions along with a probability map featuring Shannon entropy and a 1024-dimensional deep context vector—allowing confident predictions to bypass heavy geometric routing.
-
-### Stage 3: Capsule Network — Ambiguity Verification (`DeepCapsNet + Deep Fusion`)
-
-Designed to analyze uncertain regions, so-called "Dubious Regions", detected by the sequential module. Verifies edge cases, ligatures, and Polish diacritic misclassifications. Employs a Deep Fusion mechanism combining the raw image crop with the 1024-dimensional context vector derived from the CRNN. Incorporates reconstruction algorithms like `GVFBalloonFilter` and SSIM Loss to handle degraded ink, tagging unresolved spans with `<unc>`.
-
-### Stage 4: Language Module & Semantic Correction (`ByT5-LoRA + Semantic Veto`)
-
-Utilizes a **ByT5** model at the byte/character level fine-tuned with **LoRA** adapters for final semantic correction. Consolidates word hypotheses into full handwritten lines containing special `<unc>` uncertainty tags and reconstructs the correct text based on sentence context. Operates bilingually supporting `<pl>` and `<en>` tags, guarded by a semantic veto against hallucinations.
-
-### Datasets & Production Infrastructure
-
-Evaluated on English handwriting from the **IAM** dataset as well as Polish handwriting and character/word data from **PHSF** (including the **Inwokacja** subset with full Polish diacritics), stored and processed in **HDF5** datasets alongside **CER** and **WER** tracking in **MLflow** and decoupled inference via **FastAPI**, **Celery**, **Redis**, **MinIO**, and **MongoDB**.
-
+</details>
 </details>
