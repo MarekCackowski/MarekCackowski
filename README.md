@@ -54,33 +54,35 @@
  [GNN Drug Graphs + Bayesian Trajectories] ──▶ Stage 5: EBM Meta-Judge ◀────────────────┘
 ```
 
-* **Core Impact:** Minimizes false negatives in critical care while avoiding unnecessary 3D volumetric inference on clear-cut patients.
+- **Core Impact:** Minimizes false negatives in critical care while avoiding unnecessary 3D volumetric inference on clear-cut patients.
 
 <details>
 <summary><b>Deep Dive: Cognitive Funnel & Model Architecture</b></summary>
 
-* **Stage 1 — Initial Rapid Screening (Dynamic Tabular NAS):** All patients are first evaluated by a stacking ensemble dynamically optimized by Optuna. It processes EHR telemetry to resolve clear-cut cases instantly:
-  * **XGBoost:** Provides precise residual regularization to prevent overfitting on noisy medical telemetry.
-  * **LightGBM:** Utilizes leaf-wise growth optimized to capture non-linear interactions across high-dimensional features.
-  * **CatBoost:** Employs symmetrically built trees to heavily penalize over-segmentation on severe minority mortality classes.
-  * **TabNet:** Applies sequential attention mechanisms to mimic human feature selection and reasoning.
-  * **BernoulliNB (Red Flag Expert):** Acts as a high-sensitivity binary filter for critical clinical thresholds.
-* **Stage 2 — Intermediate Phenotype Routing:** Standard decision trees split feature space along strict right angles, failing on complex borderline patients. An **Isolation Forest** isolates out-of-distribution anomalies, while a **Gaussian Mixture Model** performs soft clustering to route ambiguous cases to specialized mathematical paradigms.
-* **Stage 3 — Targeted Specialist Models:** High-risk, ambiguous cases are delegated to a grid-searched pool of experts:
-  * **HistGradientExpert:** Optimized for residual patterns and complex decision boundaries on highly dense feature subsets.
-  * **NonLinear SVM:** Projects borderline cases into higher-dimensional spaces using a balanced kernel to find smooth geometric separation where standard trees break down.
-  * **NonLinear MLP:** Models continuous, dense interactions of metabolic collapse for patients in profound neurogenic shock.
-  * **ClinicalProfileExpert (LogReg + KNN):** A soft voting ensemble combining calibrated linear risk weights with the physiological distance to historical records.
-* **Stage 4 — On-Demand Spatial Vision:** Reserved for the most complex cases, deploying deep learning backbones to extract structural pathologies directly from raw CT scans:
-  * **ResNet50 + CRNN:** Multilabel classification of hemorrhages and tracking the 3D spatial dynamics of mass lesions across slices.
-  * **DenseNet 3D + ViT:** Captures global spatial context across volumetric slices to instantly detect calvarial and skull base fractures.
-  * **UNet ➔ EfficientNet:** Precision extraction of the corpus callosum to detect microscopic diffuse axonal injuries.
-* **Stage 5 — Holistic Judge & Longitudinal Monitoring:** Aggregates visual and clinical logits into a final Meta-Judge that actively optimizes for maximum Negative Predictive Value. Continuously supported by **Graph Neural Networks** modeling pharmacological interactions and a **Bayesian Trajectory Monitor** tracking physiological risk decay over time.
+- **Stage 1 — Initial Rapid Screening (Dynamic Tabular NAS):** All patients are first evaluated by a stacking ensemble dynamically optimized by Optuna. It processes EHR telemetry to resolve clear-cut cases instantly:
+  - **XGBoost:** Provides precise residual regularization to prevent overfitting on noisy medical telemetry.
+  - **LightGBM:** Utilizes leaf-wise growth optimized to capture non-linear interactions across high-dimensional features.
+  - **CatBoost:** Employs symmetrically built trees to heavily penalize over-segmentation on severe minority mortality classes.
+  - **TabNet:** Applies sequential attention mechanisms to mimic human feature selection and reasoning.
+  - **BernoulliNB (Red Flag Expert):** Acts as a high-sensitivity binary filter for critical clinical thresholds.
+- **Stage 2 — Intermediate Phenotype Routing:** Standard decision trees split feature space along strict right angles, failing on complex borderline patients. An **Isolation Forest** isolates out-of-distribution anomalies, while a **Gaussian Mixture Model** performs soft clustering to route ambiguous cases to specialized mathematical paradigms.
+- **Stage 3 — Targeted Specialist Models:** High-risk, ambiguous cases are delegated to a grid-searched pool of experts:
+  - **HistGradientExpert:** Optimized for residual patterns and complex decision boundaries on highly dense feature subsets.
+  - **NonLinear SVM:** Projects borderline cases into higher-dimensional spaces using a balanced kernel to find smooth geometric separation where standard trees break down.
+  - **NonLinear MLP:** Models continuous, dense interactions of metabolic collapse for patients in profound neurogenic shock.
+  - **ClinicalProfileExpert (LogReg + KNN):** A soft voting ensemble combining calibrated linear risk weights with the physiological distance to historical records.
+- **Stage 4 — On-Demand Spatial Vision:** Reserved for the most complex cases, deploying deep learning backbones to extract structural pathologies directly from raw CT scans:
+  - **ResNet50 + CRNN:** Multilabel classification of hemorrhages and tracking the 3D spatial dynamics of mass lesions across slices.
+  - **DenseNet 3D + ViT:** Captures global spatial context across volumetric slices to instantly detect calvarial and skull base fractures.
+  - **UNet ➔ EfficientNet:** Precision extraction of the corpus callosum to detect microscopic diffuse axonal injuries.
+- **Stage 5 — Holistic Judge & Longitudinal Monitoring:** Aggregates visual and clinical logits into a final Meta-Judge that actively optimizes for maximum Negative Predictive Value. Continuously supported by **Graph Neural Networks** modeling pharmacological interactions and a **Bayesian Trajectory Monitor** tracking physiological risk decay over time.
 
 </details>
 
 ---
-## System Architecture
+
+#### 2. [Handwritten Text Recognition](https://github.com/MarekCackowski/Handwritten-Text-Recognition)
+> **Multi-stage cognitive vision-language cascade engineered to transcribe degraded handwriting and complex Polish diacritics by routing only uncertain character crops through geometric verification before context-aware semantic correction.**
 
 ```text
 [Page Image] ──▶ Stage 1: Layout & Word Segmentation ──▶ Stage 2: ResNet-CRNN + STN (CTC)
@@ -96,7 +98,7 @@
                                                           [Final Verified Transcript]
 ```
 
-The pipeline is trained and evaluated on English handwriting from the **IAM** dataset as well as Polish handwriting and character/word data from **PHSF** (including the **Inwokacja** subset with full Polish diacritics), stored and processed in **HDF5** datasets alongside **CER** and **WER** evaluation.
+- **Core Impact:** Bridges full-page layout segmentation, word-level optical recognition, targeted geometric verification on uncertain character crops, and bilingual sentence-level language modeling while avoiding heavy capsule routing on confident predictions.
 
 <details>
 <summary><b>Deep Dive: Cognitive Funnel & Model Architecture</b></summary>
@@ -116,5 +118,9 @@ Designed to analyze uncertain regions, so-called "Dubious Regions", detected by 
 ### Stage 4: Language Module & Semantic Correction (`ByT5-LoRA + Semantic Veto`)
 
 Utilizes a **ByT5** model at the byte/character level fine-tuned with **LoRA** adapters for final semantic correction. Consolidates word hypotheses into full handwritten lines containing special `<unc>` uncertainty tags and reconstructs the correct text based on sentence context. Operates bilingually supporting `<pl>` and `<en>` tags, guarded by a semantic veto against hallucinations.
+
+### Datasets & Production Infrastructure
+
+Evaluated on English handwriting from the **IAM** dataset as well as Polish handwriting and character/word data from **PHSF** (including the **Inwokacja** subset with full Polish diacritics), stored and processed in **HDF5** datasets alongside **CER** and **WER** tracking in **MLflow** and decoupled inference via **FastAPI**, **Celery**, **Redis**, **MinIO**, and **MongoDB**.
 
 </details>
