@@ -98,6 +98,9 @@
 
 The pipeline is trained and evaluated on English handwriting from the **IAM** dataset as well as Polish handwriting and character/word data from **PHSF** (including the **Inwokacja** subset with full Polish diacritics), stored and processed in **HDF5** datasets alongside **CER** and **WER** evaluation.
 
+<details>
+<summary><b>Deep Dive: Cognitive Funnel & Model Architecture</b></summary>
+
 ### Stage 1: Layout & Word Segmentation
 
 Prepares degraded page scans via grayscale normalization and isolates individual text lines (`PageToLineSegmentor`) as well as atomic word crops (`LineToWordSegmentor`) for downstream optical processing.
