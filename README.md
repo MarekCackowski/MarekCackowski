@@ -95,7 +95,7 @@
                                                           Stage 4: ByT5-LoRA + Semantic Veto (Context-Aware) ◀────┘
                                                                │
                                                                ▼
-                                                          [Final Verified Transcript]
+                                                  [Final Verified Transcript]
 ```
 
 - **Core Impact:** Bridges full-page layout segmentation, word-level optical recognition, targeted geometric verification on uncertain character crops, and bilingual sentence-level language modeling while avoiding heavy capsule routing on confident predictions.
